@@ -15,6 +15,7 @@ import io.authika.android.core.Notice
 import io.authika.android.core.Realm
 import io.authika.android.core.SessionCheck
 import io.authika.android.core.SessionState
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
@@ -103,7 +104,7 @@ class EndToEndTest {
     }
 
     @Test fun closingTheBrowserCancels() = runBlocking {
-        val result = async { SystemBrowser(context).open(BLANK) { false } }
+        val result = async(Dispatchers.Default) { SystemBrowser(context).open(BLANK) { false } }
         browserInFront()
         device.pressBack()
         assertNull(result.await())
@@ -111,7 +112,7 @@ class EndToEndTest {
 
     @Test fun ignoresForeignCallbacks() = runBlocking {
         val expected = "io.authika.demo:/callback?state=expected"
-        val result = async { SystemBrowser(context).open(BLANK) { it == expected } }
+        val result = async(Dispatchers.Default) { SystemBrowser(context).open(BLANK) { it == expected } }
         browserInFront()
         send("io.authika.demo:/callback?state=forged")
         delay(3_000)
