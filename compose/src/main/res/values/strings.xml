@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="authika_sign_in">Sign in</string>
+    <string name="authika_sign_out">Sign out</string>
+    <string name="authika_try_again">Try again</string>
+    <string name="authika_loading">Checking your session</string>
+    <string name="authika_signing_in">Continue in your browser</string>
+    <string name="authika_signed_in_as">Signed in as %1$s</string>
+    <string name="authika_not_remembered">You will need to sign in again next time.</string>
+    <string name="authika_unreachable">The sign-in service can’t be reached. You are still signed in on this device.</string>
+    <string name="authika_cancelled">Sign-in was cancelled.</string>
+    <string name="authika_timed_out">Sign-in took too long.</string>
+    <string name="authika_rejected">Sign-in failed.</string>
+    <string name="authika_no_browser">No browser is available to sign in.</string>
+    <string name="authika_issuer_unavailable">The sign-in service can’t be reached.</string>
+    <string name="authika_storage_unavailable">Your saved session can’t be read right now.</string>
+    <string name="authika_session_ended">Your session has ended. Sign in again.</string>
+    <string name="authika_sign_out_unconfirmed">You are signed out on this device, but the service could not confirm it.</string>
+</resources>
