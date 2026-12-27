@@ -7,7 +7,7 @@ concurrency:
   cancel-in-progress: true
 env:
   # Reviewed authika-io/authika revision with the native demo clients.
-  ISSUER_REVISION: d138797e7078cbe8f289f2dfab11c9aa7cd10e57
+  ISSUER_REVISION: b88cdda927d92a621a5d4ac167eabb3eacc5ae7e
 jobs:
   build:
     runs-on: ubuntu-24.04
