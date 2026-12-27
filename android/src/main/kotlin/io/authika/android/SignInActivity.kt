@@ -3,10 +3,10 @@ package io.authika.android
 import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import androidx.browser.customtabs.CustomTabsClient
 import androidx.browser.customtabs.CustomTabsIntent
-import androidx.core.net.toUri
 import io.authika.android.core.BrowserUnavailable
 import kotlinx.coroutines.DisposableHandle
 
@@ -46,7 +46,7 @@ internal class SignInActivity : Activity() {
             val tab = CustomTabsIntent.Builder().setShareState(CustomTabsIntent.SHARE_STATE_OFF).build()
             // Without a Custom Tabs browser this opens the default browser as a separate app.
             tab.intent.setPackage(CustomTabsClient.getPackageName(this, null))
-            tab.launchUrl(this, visit.url.toUri())
+            tab.launchUrl(this, Uri.parse(visit.url))
         } catch (_: ActivityNotFoundException) {
             visit.result.completeExceptionally(BrowserUnavailable())
         }

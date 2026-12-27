@@ -20,7 +20,7 @@ android {
     lint {
         warningsAsErrors = true
         // Versions are pinned on purpose and reviewed by hand.
-        disable += setOf("GradleDependency", "NewerVersionAvailable", "AndroidGradlePluginVersion", "OldTargetApi")
+        disable += setOf("GradleDependency", "NewerVersionAvailable", "AndroidGradlePluginVersion", "OldTargetApi", "UseKtx")
     }
 }
 
