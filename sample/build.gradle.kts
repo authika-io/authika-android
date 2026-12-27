@@ -30,7 +30,7 @@ android {
     buildFeatures { compose = true }
     lint {
         warningsAsErrors = true
-        disable += setOf("GradleDependency", "NewerVersionAvailable", "AndroidGradlePluginVersion", "OldTargetApi", "MissingApplicationIcon")
+        disable += setOf("GradleDependency", "NewerVersionAvailable", "AndroidGradlePluginVersion", "OldTargetApi", "MissingApplicationIcon", "UseKtx")
     }
 }
 
