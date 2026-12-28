@@ -15,10 +15,13 @@ import io.authika.android.core.Notice
 import io.authika.android.core.Realm
 import io.authika.android.core.SessionCheck
 import io.authika.android.core.SessionState
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -29,6 +32,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.io.ByteArrayOutputStream
 import java.net.HttpURLConnection
 import java.net.URI
 
@@ -64,6 +68,17 @@ class EndToEndTest {
         val connection = URI(userinfo).toURL().openConnection() as HttpURLConnection
         connection.setRequestProperty("Authorization", "Bearer $bearer")
         return connection.responseCode.also { connection.disconnect() }
+    }
+
+    /** Fails with what is on the screen instead of waiting forever. */
+    private suspend fun <T> Deferred<T>.orFail(): T = try {
+        withTimeout(20_000) { await() }
+    } catch (_: TimeoutCancellationException) {
+        val hierarchy = ByteArrayOutputStream().also(device::dumpWindowHierarchy).toString()
+        val texts = Regex("(?:text|content-desc)=\"([^\"]+)\"").findAll(hierarchy).map { it.groupValues[1] }.toList()
+        val activities = device.executeShellCommand("dumpsys activity activities").lines()
+            .filter { "Hist " in it || "ResumedActivity" in it }.joinToString("\n") { it.trim() }
+        throw AssertionError("No result. On screen: $texts\n$activities")
     }
 
     private fun browserInFront() = assertTrue(device.wait(Until.hasObject(By.pkg(BROWSER).depth(0)), 30_000))
@@ -107,7 +122,7 @@ class EndToEndTest {
         val result = async(Dispatchers.Default) { SystemBrowser(context).open(BLANK) { false } }
         browserInFront()
         device.pressBack()
-        assertNull(result.await())
+        assertNull(result.orFail())
     }
 
     @Test fun ignoresForeignCallbacks() = runBlocking {
@@ -118,7 +133,7 @@ class EndToEndTest {
         delay(3_000)
         assertFalse(result.isCompleted)
         send(expected)
-        assertEquals(expected, result.await())
+        assertEquals(expected, result.orFail())
     }
 
     @Test fun aCallbackWithoutASignInDoesNothing() {
