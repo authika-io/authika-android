@@ -13,14 +13,24 @@ adb shell am set-debug-app --persistent com.android.chrome
 adb reverse tcp:8081 tcp:8081
 adb logcat -c
 
+totals() {
+  grep -rhoE '<testsuite name="[^"]*" tests="[0-9]+" failures="[0-9]+" errors="[0-9]+" skipped="[0-9]+"' \
+    --include='TEST-*.xml' {android,compose,sample}/build/outputs/androidTest-results || true
+}
+
 runner=-Pandroid.testInstrumentationRunnerArguments
 ./gradlew :android:connectedDebugAndroidTest :compose:connectedDebugAndroidTest
 ./gradlew :sample:connectedDebugAndroidTest "$runner.notAnnotation=io.authika.android.sample.Offline"
+totals
 adb reverse --remove tcp:8081
 ./gradlew :sample:connectedDebugAndroidTest "$runner.annotation=io.authika.android.sample.Offline"
+totals
 
-# Neither the SDK nor the system may log a callback code or a token.
-if adb logcat -d | grep -E '(code|token|verifier)"?[=:]"?[A-Za-z0-9_-]{43}' | cut -c1-60; then
+# Nothing may log a token or verifier, and the SDK may not log a code. Older Android versions log the
+# callback once when the browser starts CallbackActivity. The SDK cannot prevent that.
+if adb logcat -d | grep -E '(code|token|verifier)"?[=:]"?[A-Za-z0-9_-]{43}' |
+  grep -vE 'Activity(Task)?Manager: START .* cmp=[^ ]*/io\.authika\.android\.CallbackActivity' |
+  sed -E 's/[A-Za-z0-9_-]{43}/<redacted>/g' | grep .; then
   echo 'Credential found in the device log' >&2
   exit 1
 fi

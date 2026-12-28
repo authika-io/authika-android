@@ -29,7 +29,7 @@ internal class SignInActivity : Activity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        val callback = intent.dataString ?: return
+        val callback = intent.getStringExtra(CALLBACK) ?: return
         visit?.let { if (it.accepts(callback)) it.result.complete(callback) }
     }
 
@@ -62,7 +62,8 @@ internal class SignInActivity : Activity() {
         super.onDestroy()
     }
 
-    private companion object {
-        const val LAUNCHED = "launched"
+    internal companion object {
+        const val CALLBACK = "callback"
+        private const val LAUNCHED = "launched"
     }
 }

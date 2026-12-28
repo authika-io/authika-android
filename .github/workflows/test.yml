@@ -24,6 +24,8 @@ jobs:
           distribution: temurin
           java-version: 21
       - run: ./gradlew --continue :core:test lintDebug :sample:assembleRelease assembleDebugAndroidTest
+      - if: failure()
+        run: find . -name 'lint-results-debug.txt' -exec cat {} +
   issuer:
     runs-on: ubuntu-24.04
     timeout-minutes: 20

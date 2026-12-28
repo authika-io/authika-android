@@ -12,7 +12,8 @@ internal class CallbackActivity : Activity() {
         val visit = SystemBrowser.pending.get()
         if (callback != null && visit != null && visit.accepts(callback)) {
             startActivity(
-                Intent(this, SignInActivity::class.java).setData(intent.data).addFlags(
+                // The system logs the data of an intent, but not its extras.
+                Intent(this, SignInActivity::class.java).putExtra(SignInActivity.CALLBACK, callback).addFlags(
                     Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP,
                 ),
             )
