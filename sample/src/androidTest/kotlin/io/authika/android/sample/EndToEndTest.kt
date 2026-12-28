@@ -81,7 +81,6 @@ class EndToEndTest {
         throw AssertionError("No result. On screen: $texts\n$activities")
     }
 
-    /** Chrome ignores the back button until it has shown the page, so its window alone is not enough. */
     private fun browserInFront() = assertTrue(device.wait(Until.hasObject(By.pkg(BROWSER).textContains(ERROR)), 30_000))
 
     @Test fun signsInRefreshesRestoresAndSignsOut() {
@@ -122,7 +121,8 @@ class EndToEndTest {
     @Test fun closingTheBrowserCancels() = runBlocking {
         val result = async(Dispatchers.Default) { SystemBrowser(context).open(BLANK) { false } }
         browserInFront()
-        device.pressBack()
+        // On Android 16 the emulator's Chrome did not react to an injected back key, so use its close button.
+        device.findObject(By.pkg(BROWSER).desc("Close tab")).click()
         assertNull(result.orFail())
     }
 
