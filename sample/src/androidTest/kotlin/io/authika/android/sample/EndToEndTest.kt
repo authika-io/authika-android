@@ -15,10 +15,13 @@ import io.authika.android.core.Notice
 import io.authika.android.core.Realm
 import io.authika.android.core.SessionCheck
 import io.authika.android.core.SessionState
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -29,6 +32,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.io.ByteArrayOutputStream
 import java.net.HttpURLConnection
 import java.net.URI
 
@@ -66,7 +70,18 @@ class EndToEndTest {
         return connection.responseCode.also { connection.disconnect() }
     }
 
-    private fun browserInFront() = assertTrue(device.wait(Until.hasObject(By.pkg(BROWSER).depth(0)), 30_000))
+    /** Fails with what is on the screen instead of waiting forever. */
+    private suspend fun <T> Deferred<T>.orFail(): T = try {
+        withTimeout(20_000) { await() }
+    } catch (_: TimeoutCancellationException) {
+        val hierarchy = ByteArrayOutputStream().also(device::dumpWindowHierarchy).toString()
+        val texts = Regex("(?:text|content-desc)=\"([^\"]+)\"").findAll(hierarchy).map { it.groupValues[1] }.toList()
+        val activities = device.executeShellCommand("dumpsys activity activities").lines()
+            .filter { "Hist " in it || "ResumedActivity" in it }.joinToString("\n") { it.trim() }
+        throw AssertionError("No result. On screen: $texts\n$activities")
+    }
+
+    private fun browserInFront() = assertTrue(device.wait(Until.hasObject(By.pkg(BROWSER).textContains(ERROR)), 30_000))
 
     @Test fun signsInRefreshesRestoresAndSignsOut() {
         click("Sign in")
@@ -106,8 +121,9 @@ class EndToEndTest {
     @Test fun closingTheBrowserCancels() = runBlocking {
         val result = async(Dispatchers.Default) { SystemBrowser(context).open(BLANK) { false } }
         browserInFront()
-        device.pressBack()
-        assertNull(result.await())
+        // On Android 16 the emulator's Chrome did not react to an injected back key, so use its close button.
+        device.findObject(By.pkg(BROWSER).desc("Close tab")).click()
+        assertNull(result.orFail())
     }
 
     @Test fun ignoresForeignCallbacks() = runBlocking {
@@ -118,7 +134,7 @@ class EndToEndTest {
         delay(3_000)
         assertFalse(result.isCompleted)
         send(expected)
-        assertEquals(expected, result.await())
+        assertEquals(expected, result.orFail())
     }
 
     @Test fun aCallbackWithoutASignInDoesNothing() {
@@ -138,5 +154,6 @@ class EndToEndTest {
         const val BROWSER = "com.android.chrome"
         // Nothing listens here, so the browser stays open on an error page.
         const val BLANK = "http://127.0.0.1:8099/"
+        const val ERROR = "ERR_CONNECTION_REFUSED"
     }
 }

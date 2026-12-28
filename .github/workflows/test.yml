@@ -23,7 +23,10 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+          cache: gradle
       - run: ./gradlew --continue :core:test lintDebug :sample:assembleRelease assembleDebugAndroidTest
+      - if: failure()
+        run: find . -name 'lint-results-debug.txt' -exec cat {} +
   issuer:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -42,7 +45,7 @@ jobs:
   device:
     needs: issuer
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
@@ -55,6 +58,7 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+          cache: gradle
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           name: issuer

@@ -49,6 +49,7 @@ cancels. Concurrent calls share one browser visit.
 **Callback.** The redirect URI is `io.authika.demo:/callback`. Any installed app can claim or call a custom
 scheme. A forged callback is dropped, and a stolen code is useless without the verifier, but another app can still
 receive the redirect and make sign-in fail. Production needs verified HTTPS links, which the demo issuer does not offer.
+Older Android versions also write the callback to the system log. Its code is single-use and needs the verifier.
 
 **Rotation.** Concurrent refreshes share one rotation. If the request never left the device, the session is kept. If the
 response was lost, the session ends, because sending a spent refresh token again would look like theft.

@@ -20,6 +20,7 @@ android {
         // Proves that the consumer rules let R8 shrink the SDK.
         release {
             isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
         }
     }
