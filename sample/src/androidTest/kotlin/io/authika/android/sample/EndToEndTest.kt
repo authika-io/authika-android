@@ -81,7 +81,8 @@ class EndToEndTest {
         throw AssertionError("No result. On screen: $texts\n$activities")
     }
 
-    private fun browserInFront() = assertTrue(device.wait(Until.hasObject(By.pkg(BROWSER).depth(0)), 30_000))
+    /** Chrome ignores the back button until it has shown the page, so its window alone is not enough. */
+    private fun browserInFront() = assertTrue(device.wait(Until.hasObject(By.pkg(BROWSER).textContains(ERROR)), 30_000))
 
     @Test fun signsInRefreshesRestoresAndSignsOut() {
         click("Sign in")
@@ -153,5 +154,6 @@ class EndToEndTest {
         const val BROWSER = "com.android.chrome"
         // Nothing listens here, so the browser stays open on an error page.
         const val BLANK = "http://127.0.0.1:8099/"
+        const val ERROR = "ERR_CONNECTION_REFUSED"
     }
 }
