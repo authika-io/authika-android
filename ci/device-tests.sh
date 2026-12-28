@@ -5,7 +5,14 @@ set -euo pipefail
 issuer=${1:?issuer binary required}
 "$issuer" &
 pid=$!
-trap 'kill "$pid" 2>/dev/null || true; adb reverse --remove tcp:8081 2>/dev/null || true' EXIT
+results=({android,compose,sample}/build/outputs/androidTest-results)
+finish() {
+  # Print failed tests, because the reports are awkward to reach from a CI log.
+  grep -rhE -B1 -A12 '<failure' --include='TEST-*.xml' "${results[@]}" 2>/dev/null | cut -c1-2000 || true
+  kill "$pid" 2>/dev/null || true
+  adb reverse --remove tcp:8081 2>/dev/null || true
+}
+trap finish EXIT
 
 # Skip Chrome's first-run screens. The flags file only applies to the selected debug app.
 adb shell 'echo "chrome --disable-fre --no-default-browser-check --no-first-run" > /data/local/tmp/chrome-command-line'
@@ -15,7 +22,7 @@ adb logcat -c
 
 totals() {
   grep -rhoE '<testsuite name="[^"]*" tests="[0-9]+" failures="[0-9]+" errors="[0-9]+" skipped="[0-9]+"' \
-    --include='TEST-*.xml' {android,compose,sample}/build/outputs/androidTest-results || true
+    --include='TEST-*.xml' "${results[@]}" || true
 }
 
 runner=-Pandroid.testInstrumentationRunnerArguments
